@@ -167,7 +167,7 @@
     renderPreferenceControl();
   }
 
-  // 一次付费会话最多完成 3 次测试。资格与答题进度都放在 sessionStorage，关闭标签页后清除。
+  // 免费公开体验模式：每个标签页会话自动获得 3 次测试。资格与答题进度放在 sessionStorage，关闭标签页后清除。
   function readAccessSession() {
     try {
       const value = JSON.parse(sessionStorage.getItem(ACCESS_SESSION_KEY) || 'null');
@@ -178,8 +178,8 @@
   function writeAccessSession(value) {
     try { sessionStorage.setItem(ACCESS_SESSION_KEY, JSON.stringify(value)); return true; } catch (_) { return false; }
   }
-  // 支付接入时，只能在服务端确认支付成功后调用此逻辑；目前本地预览使用演示授权。
-  function grantPaidSession() {
+  // 免费体验模式：新会话自动发放 3 次体验额度。
+  function grantFreeSession() {
     const session = { v: 1, remaining: MAX_TESTS_PER_SESSION, completed: 0, activeAttemptId: null, grantedAt: Date.now() };
     writeAccessSession(session);
     return session;
@@ -187,8 +187,8 @@
   function isLocalPreview() {
     return location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   }
-  function ensurePreviewSession() {
-    if (isLocalPreview() && !readAccessSession()) grantPaidSession();
+  function ensureFreeSession() {
+    if (!readAccessSession()) grantFreeSession();
   }
   function beginAttempt() {
     const session = readAccessSession();
@@ -302,14 +302,14 @@
       const savedProgress = readSavedProgress();
       const canStart = !!access && remaining > 0;
       startButton.disabled = !canStart;
-      startButton.querySelector('span').textContent = !access ? '等待支付开启' : savedProgress && access.activeAttemptId ? '继续本次测试' : remaining > 0 ? (access.completed ? `再测一次（剩余 ${remaining} 次）` : `开启穿越测试（共 ${remaining} 次）`) : '本次次数已用完';
+      startButton.querySelector('span').textContent = !access ? '开启免费体验' : savedProgress && access.activeAttemptId ? '继续本次测试' : remaining > 0 ? (access.completed ? `再测一次（剩余 ${remaining} 次）` : `开启穿越测试（共 ${remaining} 次）`) : '本次次数已用完';
       startButton.querySelector('b').hidden = !canStart;
       completeNote.hidden = false;
       completeNote.textContent = !access
-        ? '完成支付后即可开启本次测试会话，最多可测试 3 次。关闭窗口后，剩余次数和资格将失效。'
+        ? '免费体验已开放：每个窗口可测试 3 次。刷新页面保留次数，关闭窗口后重新打开可再次体验。'
         : remaining > 0
-          ? `当前窗口还可完成 ${remaining} 次测试；刷新页面不会清零，关闭窗口后本次资格失效。`
-          : '本次 3 次测试额度已用完。关闭窗口后本次会话结束；再次测试需重新获得付费资格。';
+          ? `当前窗口还可完成 ${remaining} 次测试；刷新页面不会清零，关闭窗口后本次体验额度清零。`
+          : '本次 3 次体验额度已用完。关闭窗口后重新打开网站，即可开启新的体验会话。';
     }
     const retakeButton = $('#retake-button');
     if (retakeButton) {
@@ -324,7 +324,7 @@
   }
   function startQuiz() {
     const access = readAccessSession();
-    if (!access) { showToast('请先完成支付，开启本次测试会话。'); return; }
+    if (!access) { showToast('正在为你开启免费体验，请刷新页面重试。'); return; }
     if (access.remaining <= 0) { showToast('本次 3 次测试额度已用完。'); return; }
     const saved = readSavedProgress();
     if (saved && access.activeAttemptId && !window.confirm('发现尚未完成的测试。选择“确定”继续，选择“取消”将清除进度并重新开始本次测试。')) {
@@ -335,7 +335,7 @@
     } else {
       answers = Array(questions.length).fill(null); currentIndex = 0;
     }
-    if (!beginAttempt()) { showToast('本次测试资格不可用，请重新进入付费会话。'); return; }
+    if (!beginAttempt()) { showToast('本次体验暂不可用，请刷新页面重试。'); return; }
     renderPreferenceControl();
     try { sessionStorage.removeItem(RESULT_SESSION_KEY); } catch (_) { /* ignore */ }
     currentResult = null;
@@ -345,7 +345,7 @@
     renderQuestion();
   }
   function resumeSavedSession() {
-    if (!hasSessionAccess()) { showToast('本次测试会话已失效，请重新获得测试资格。'); return; }
+    if (!hasSessionAccess()) { showToast('本次体验会话已结束，请重新打开网站开始新一轮体验。'); return; }
     if (!beginAttempt()) return;
     loadProgress();
     renderPreferenceControl();
@@ -402,7 +402,7 @@
   function finishQuiz() {
     if (answers.some(a => a === null)) { showToast('还有题目没有完成，请继续作答。'); return; }
     const access = readAccessSession();
-    if (!access || access.remaining <= 0 || !access.activeAttemptId) { showToast('当前没有可用的测试次数，请重新获得测试资格。'); return; }
+    if (!access || access.remaining <= 0 || !access.activeAttemptId) { showToast('当前没有可用的测试次数，请重新打开网站开始新一轮体验。'); return; }
     currentResult = calculateResult();
     currentIsSharedResult = false;
     access.remaining -= 1;
@@ -570,7 +570,7 @@
   }
   function beginOwnFromShared() {
     if (!sharedResult) return;
-    if (!hasSessionAccess()) { showToast('想生成自己的结果，需要先完成支付并开启测试会话。'); return; }
+    if (!hasSessionAccess()) { showToast('当前体验次数已用完，请重新打开网站开始新一轮体验。'); return; }
     const ownResult = loadCurrentSessionResult();
     if (ownResult) {
       try { history.replaceState(null, '', `${location.pathname}${location.search}`); } catch (_) { /* ignore */ }
@@ -597,7 +597,7 @@
   function initialize() {
     loadPreference();
     try { localStorage.removeItem('ancient-soul-result-v2'); } catch (_) { /* remove legacy completed-result history */ }
-    ensurePreviewSession();
+    ensureFreeSession();
     const fromUrl = readSharedResultFromUrl();
     sharedResult = fromUrl || readSharedSession();
     if (fromUrl) rememberSharedSession(fromUrl);
@@ -665,7 +665,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAbout();closePoster();}});
 
   if (window.__QUIZ_TEST_MODE__) {
-    window.__QUIZ_TEST_HOOKS__ = { grantSession: () => { const value = grantPaidSession(); updateCurrentResultShortcut(); return value; }, readAccess: readAccessSession, readProgress: readSavedProgress, calculate: (answerSet, preference = 'all') => { const result = window.AncientQuizScoring.calculateResult(questions, answerSet, profiles, preference); result.genderPreference = preference; return result; }, profileSummary: () => ({ total: profiles.length, male: profiles.filter(p => p.gender === 'male').length, female: profiles.filter(p => p.gender === 'female').length }), profileData: () => profiles.map(p => ({ id: p.id, gender: p.gender, vector: p.vector })), setProfileVectors: map => profiles.forEach(p => { if (map[p.id]) p.vector = map[p.id]; }), getCurrentResult: () => currentResult ? { genderPreference: currentResult.genderPreference, ranked: currentResult.ranked.map(item => ({ id: item.profile.id, name: item.profile.name, gender: item.profile.gender })) } : null, setPreference: setGenderPreference, getPreference: () => genderPreference };
+    window.__QUIZ_TEST_HOOKS__ = { grantSession: () => { const value = grantFreeSession(); updateCurrentResultShortcut(); return value; }, readAccess: readAccessSession, readProgress: readSavedProgress, calculate: (answerSet, preference = 'all') => { const result = window.AncientQuizScoring.calculateResult(questions, answerSet, profiles, preference); result.genderPreference = preference; return result; }, profileSummary: () => ({ total: profiles.length, male: profiles.filter(p => p.gender === 'male').length, female: profiles.filter(p => p.gender === 'female').length }), profileData: () => profiles.map(p => ({ id: p.id, gender: p.gender, vector: p.vector })), setProfileVectors: map => profiles.forEach(p => { if (map[p.id]) p.vector = map[p.id]; }), getCurrentResult: () => currentResult ? { genderPreference: currentResult.genderPreference, ranked: currentResult.ranked.map(item => ({ id: item.profile.id, name: item.profile.name, gender: item.profile.gender })) } : null, setPreference: setGenderPreference, getPreference: () => genderPreference };
   }
 
   initialize();
