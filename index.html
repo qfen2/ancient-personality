@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f0e6" />
+  <meta name="description" content="用18道情境题，发现与你气质相近的中国古代人物。五维人格分析，寻找跨越千年的古代人格原型。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="你是哪位古人？｜千年人格图鉴" />
+  <meta property="og:description" content="用18道情境题，寻找与你气质相近的那位古人。" />
+  <meta name="twitter:card" content="summary" />
+  <title>你是哪位古人？｜千年人格图鉴</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#" data-home aria-label="返回首页">
+      <span class="brand-seal">古</span>
+      <span class="brand-copy"><b>千年人格图鉴</b><small>ANCIENT SOUL ARCHIVE</small></span>
+    </a>
+    <div class="header-right">
+      <span class="header-note"><i></i> 一场关于自己的古风漫游</span>
+      <span class="session-remaining" id="session-remaining" hidden></span>
+      <button class="header-current-result" id="current-result-button" type="button" hidden>本次结果 <span>↗</span></button>
+      <button class="text-button" type="button" data-about>测试说明</button>
+    </div>
+  </header>
+
+  <main id="app" class="app-shell">
+    <!-- Home -->
+    <section id="home-view" class="view home-view is-active" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> 穿越千年 · 照见自我</div>
+          <h1 id="hero-title">倘若生于<br><em>千年以前，</em><br>你会是谁？</h1>
+          <p class="hero-desc">用 18 道关于选择、关系与人生的情境题，寻找与你气质相近的那位古人。或许你心里，早就住着一个跨越千年的灵魂。</p>
+          <div class="match-preference" aria-labelledby="match-preference-title">
+            <div class="match-preference-heading">
+              <span class="section-index">CHOOSE YOUR MATCHING RANGE</span>
+              <b id="match-preference-title">你想遇见哪一类古人？</b>
+              <small>只改变候选人物范围，不影响五维人格评分。</small>
+            </div>
+            <div class="match-preference-options" role="group" aria-label="人物匹配偏好">
+              <button class="preference-option is-selected" type="button" data-gender-preference="all" aria-pressed="true"><b>不限</b><span>全部人物</span></button>
+              <button class="preference-option" type="button" data-gender-preference="male" aria-pressed="false"><b>男性人物</b><span>12 位人物</span></button>
+              <button class="preference-option" type="button" data-gender-preference="female" aria-pressed="false"><b>女性人物</b><span>6 位人物</span></button>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="primary-button" id="start-button" type="button"><span>开启穿越测试</span><b>↗</b></button>
+            <span class="hand-note">凭第一直觉作答 <span>✳</span></span>
+          </div>
+          <p class="one-time-complete-note" id="one-time-complete-note">完成支付后即可开启本次测试会话，最多可测试 3 次。关闭窗口后，剩余次数和资格将失效。</p>
+          <div class="saved-session" id="saved-session" hidden>
+            <div class="saved-session-copy"><b id="saved-session-title">发现未完成的测试</b><span id="saved-session-description">你可以从上次中断的地方继续。</span></div>
+            <div class="saved-session-actions">
+              <button class="saved-session-primary" id="resume-button" type="button">继续答题 ↗</button>
+              <button class="saved-session-clear" id="clear-progress-button" type="button">放弃进度</button>
+            </div>
+          </div>
+          <div class="hero-meta">
+            <div><strong>18</strong><span>道情境题</span></div>
+            <div><strong>18</strong><span>位古代人物</span></div>
+            <div><strong>03'</strong><span>预计用时</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="古风人物图片预留区域">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="moon"></div>
+          <div class="mountain mountain-back"></div>
+          <div class="mountain mountain-front"></div>
+          <div class="hero-image-slot" role="img" aria-label="人物画像待补充">
+            <span>PORTRAIT IMAGE SLOT</span>
+            <b>人物画像<br>预留区域</b>
+            <small>后续可替换为高清人物图</small>
+          </div>
+          <div class="art-stamp">知<br>己</div>
+          <div class="art-caption"><span>THE ANCIENT SELF</span><b>人间一梦，千年一问。</b></div>
+        </div>
+      </div>
+      <div class="home-bottom">
+        <div class="home-bottom-title"><span class="tiny-star">✳</span> 测测你的古代人格原型</div>
+        <div class="dimension-list">
+          <span>谋略 <i></i></span><span>行动 <i></i></span><span>情感 <i></i></span><span>创造 <i></i></span><span>独立 <i></i></span>
+        </div>
+      </div>
+      <div class="home-disclaimer">本测试为趣味人格探索，不构成心理诊断，也不代表对历史人物真实性格的科学判断。</div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz-view" class="view quiz-view" aria-labelledby="question-title" hidden>
+      <div class="quiz-topline">
+        <button class="back-home" type="button" data-home><span>←</span> 返回首页</button>
+        <div class="quiz-kicker">THE JOURNEY WITHIN <span>✳</span></div>
+        <button class="quiet-button" id="exit-quiz" type="button">暂时离开</button>
+      </div>
+      <div class="quiz-progress-wrap">
+        <div class="progress-copy"><span id="question-label">第 01 题 <b>/ 18</b></span><span id="progress-percent">已完成 0%</span></div>
+        <div class="progress-track" id="quiz-progressbar" role="progressbar" aria-label="答题完成进度" aria-valuemin="0" aria-valuemax="18" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-dots" id="progress-dots" aria-hidden="true"></div>
+      </div>
+      <div class="question-layout">
+        <aside class="question-aside">
+          <div class="aside-seal">问</div>
+          <p>不必寻找<br>最正确的答案。</p>
+          <small>选择最像此刻<br>真实的你。</small>
+          <div class="aside-decoration">山<br>水<br>有<br>相<br>逢</div>
+        </aside>
+        <div class="question-main">
+          <div class="question-category" id="question-category">人生选择 · 乱世抉择</div>
+          <h2 id="question-title" tabindex="-1" aria-live="polite">假如你穿越到古代，正好遇到天下大乱，你会选择先做什么？</h2>
+          <p class="question-hint">选择最接近你真实想法的一项 <span>— 单选</span></p>
+          <div class="options-list" id="options-list" role="group" aria-labelledby="question-title"></div>
+          <div class="question-footer">
+            <button class="secondary-button" id="previous-button" type="button" disabled>← 上一题</button>
+            <span class="autosave-note"><i></i> 答题进度自动保存</span>
+            <button class="next-button" id="next-button" type="button" disabled>下一题 <b>→</b></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section id="result-view" class="view result-view" aria-labelledby="result-heading" hidden>
+      <div class="result-nav">
+        <button class="back-home" type="button" data-home><span>←</span> 返回首页</button>
+        <div class="result-nav-center"><div class="quiz-kicker">YOUR ANCIENT COUNTERPART <span>✳</span></div><span class="session-remaining session-remaining-result" id="session-remaining-result" hidden></span></div>
+        <button class="result-save-button" id="save-poster-top" type="button"><span>保存海报</span><b>↓</b></button>
+      </div>
+      <div class="shared-banner" id="shared-banner" hidden>
+        <div><b>这是一份朋友分享的古代人格结果</b><small>链接只包含五维得分，不包含逐题答案或个人身份信息。</small></div>
+        <span class="shared-banner-mark">友</span>
+      </div>
+      <div class="result-hero" id="result-hero">
+        <div class="result-hero-copy">
+          <div class="result-overline"><span></span> 你的古代人格原型</div>
+          <h1 id="result-heading">诸葛亮</h1>
+          <div class="result-role" id="result-role">运筹帷幄的谋略家</div>
+          <p class="result-quote" id="result-quote">胸有丘壑，运筹千里。</p>
+          <div class="result-tags" id="result-tags"></div>
+          <div class="match-score"><div><small>人格原型相似指数</small><strong id="match-value">92<span>%</span></strong></div><p id="match-score-note">这是答案与人物原型向量的相对接近程度，并非心理测验概率。</p></div>
+        </div>
+        <div class="result-portrait-wrap">
+          <div class="portrait-halo"></div>
+          <div class="result-portrait image-placeholder" id="result-portrait" role="img" aria-label="人物画像待补充">
+            <span>PORTRAIT IMAGE SLOT</span><b>人物画像<br>预留区域</b><small>IMAGE TO BE ADDED</small>
+          </div>
+          <div class="portrait-label"><small>YOUR ANCIENT SELF</small><b id="portrait-name">诸葛亮</b></div>
+          <div class="portrait-side-seal">千<br>年<br>知<br>己</div>
+        </div>
+      </div>
+
+      <div class="result-body">
+        <div class="section-heading"><div><span class="section-index">01 / CHARACTER</span><h2>你的性格画像</h2></div><p>每一种性格，都有自己的光。</p></div>
+        <div class="profile-grid">
+          <article class="paper-card personality-card">
+            <div class="card-heading"><span>✳</span><b>你是一个怎样的人？</b></div>
+            <p id="profile-description"></p>
+            <div class="match-reason" id="match-reason"></div>
+            <div class="card-divider"></div>
+            <div class="mini-facts"><div><small>你的关键词</small><div id="profile-tags"></div></div><div><small>你的行事底色</small><strong id="profile-motto"></strong></div></div>
+          </article>
+          <article class="paper-card radar-card">
+            <div class="card-heading"><span>✳</span><b>五维人格图</b></div>
+            <div class="radar-wrap" id="radar-wrap"></div>
+            <div class="radar-legend"><span><i class="legend-user"></i> 你的得分</span><span><i class="legend-profile"></i> 人物原型</span></div>
+          </article>
+        </div>
+
+        <div class="section-heading section-heading-spaced"><div><span class="section-index">02 / INSIGHT</span><h2>你的性格注解</h2></div><p>看见长处，也看见可以成长的地方。</p></div>
+        <div class="insight-grid">
+          <article class="insight-card strength-card"><div class="insight-icon">✦</div><h3>你自带的光</h3><ul id="strength-list"></ul></article>
+          <article class="insight-card shadow-card"><div class="insight-icon">◌</div><h3>值得留意的另一面</h3><ul id="weakness-list"></ul></article>
+          <article class="insight-card advice-card"><div class="insight-icon">⌁</div><h3>给此刻的你</h3><p id="advice-text"></p></article>
+        </div>
+
+        <div class="section-heading section-heading-spaced"><div><span class="section-index">03 / OTHER POSSIBILITIES</span><h2>你身上的其他气质</h2></div><p>你并非只有一种面貌。</p></div>
+        <div class="runnerups" id="runnerups"></div>
+
+        <section class="compare-panel" id="compare-panel" hidden aria-labelledby="compare-heading">
+          <div class="compare-panel-heading"><span class="section-index">FRIEND COMPARISON</span><h2 id="compare-heading">你们的古代人格对照</h2><p id="compare-summary"></p></div>
+          <div class="compare-metrics" id="compare-metrics"></div>
+        </section>
+
+        <div class="history-note"><div class="history-seal">史</div><div><span class="section-index">A NOTE ABOUT HISTORY</span><h3 id="history-title">人物小笺 · 三国</h3><p id="history-text"></p><small>人物史实介绍与趣味人格匹配分开呈现；测试结果仅为现代娱乐性原型设定。</small></div></div>
+
+        <div class="result-actions">
+          <div><span class="section-index">KEEP THIS MOMENT</span><h2>把你的古代身份，<em>分享给朋友。</em></h2><p>每次会话最多测试 3 次。建议保存海报；关闭窗口后本次资格和结果将清除。</p></div>
+          <div class="action-buttons"><button class="primary-button compare-start-button" id="compare-start-button" type="button" hidden><span>我也来测测</span><b>↗</b></button><button class="secondary-button" id="retake-button" type="button" hidden>再测一次</button><button class="secondary-button" id="share-button" type="button">分享结果</button><button class="secondary-button" id="copy-button" type="button">复制测试结果</button></div>
+        </div>
+      </div>
+      <div class="result-footer"><span>千年人格图鉴 · 一场关于自己的古风漫游</span><button type="button" data-home>再回人间 ↗</button></div>
+    </section>
+  </main>
+
+  <!-- About modal -->
+  <div class="modal-backdrop" id="about-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <button class="modal-close" id="close-about" type="button" aria-label="关闭">×</button>
+      <div class="eyebrow"><span class="eyebrow-line"></span> BEFORE YOU BEGIN</div>
+      <h2 id="about-title">关于这场测试</h2>
+      <p>这是一份以中国古代人物为灵感的趣味人格探索。你将回答18道情境题，系统会从谋略、行动、情感、创造、独立五个维度，计算与你最接近的人物原型。</p>
+      <div class="modal-points"><div><b>01</b><span>没有标准答案，按第一直觉选择。</span></div><div><b>02</b><span>每次付费开启一个测试会话，最多完成 3 次测试。</span></div><div><b>03</b><span>刷新页面不会清零；关闭当前窗口后，剩余次数和资格失效。</span></div></div>
+      <button class="primary-button modal-start" id="modal-start" type="button"><span>明白了，开始测试</span><b>↗</b></button>
+    </div>
+  </div>
+
+  <!-- Poster modal -->
+  <div class="modal-backdrop" id="poster-modal" hidden>
+    <div class="poster-dialog" role="dialog" aria-modal="true" aria-labelledby="poster-dialog-title">
+      <button class="modal-close" id="close-poster" type="button" aria-label="关闭">×</button>
+      <div class="poster-dialog-copy"><div class="eyebrow"><span class="eyebrow-line"></span> YOUR SHARE POSTER</div><h2 id="poster-dialog-title">专属海报已备好</h2><p>保存图片，分享你的古代人格原型。</p></div>
+      <div class="poster-preview-wrap"><canvas id="poster-canvas" width="1080" height="1350" aria-label="测试结果分享海报"></canvas></div>
+      <button class="primary-button poster-download" id="download-poster" type="button"><span>保存海报 PNG</span><b>↓</b></button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="scoring-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
